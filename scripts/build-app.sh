@@ -40,8 +40,16 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
 if [[ "$UNIVERSAL" == "true" ]]; then
   echo "==> Building MacMox Universal (arm64 + x86_64)..."
-  swift build -c release --triple arm64-apple-macosx "${SWIFTPM_FLAGS_ARR[@]}"
-  ARM_BIN="$(swift build -c release --triple arm64-apple-macosx "${SWIFTPM_FLAGS_ARR[@]}" --show-bin-path)/MacMox"
+  if swift build --help | grep -q -- '--arch'; then
+    ARM_FLAGS=(--arch arm64)
+    X86_FLAGS=(--arch x86_64)
+  else
+    ARM_FLAGS=(--triple arm64-apple-macosx)
+    X86_FLAGS=(--triple x86_64-apple-macosx)
+  fi
+
+  swift build -c release "${ARM_FLAGS[@]}" "${SWIFTPM_FLAGS_ARR[@]+"${SWIFTPM_FLAGS_ARR[@]}"}"
+  ARM_BIN="$(swift build -c release "${ARM_FLAGS[@]}" "${SWIFTPM_FLAGS_ARR[@]+"${SWIFTPM_FLAGS_ARR[@]}"}" --show-bin-path)/MacMox"
   if [[ ! -f "$ARM_BIN" ]]; then
     echo "Error: arm64 binary was not built."
     exit 1
@@ -49,8 +57,8 @@ if [[ "$UNIVERSAL" == "true" ]]; then
   ARM_TMP="$ROOT_DIR/build/MacMox-arm64"
   cp "$ARM_BIN" "$ARM_TMP"
 
-  swift build -c release --triple x86_64-apple-macosx "${SWIFTPM_FLAGS_ARR[@]}"
-  X86_BIN="$(swift build -c release --triple x86_64-apple-macosx "${SWIFTPM_FLAGS_ARR[@]}" --show-bin-path)/MacMox"
+  swift build -c release "${X86_FLAGS[@]}" "${SWIFTPM_FLAGS_ARR[@]+"${SWIFTPM_FLAGS_ARR[@]}"}"
+  X86_BIN="$(swift build -c release "${X86_FLAGS[@]}" "${SWIFTPM_FLAGS_ARR[@]+"${SWIFTPM_FLAGS_ARR[@]}"}" --show-bin-path)/MacMox"
   if [[ ! -f "$X86_BIN" ]]; then
     echo "Error: x86_64 binary was not built."
     exit 1
@@ -63,8 +71,8 @@ if [[ "$UNIVERSAL" == "true" ]]; then
   lipo -info "$MACOS_DIR/MacMox"
 else
   echo "==> Building MacMox (release)..."
-  swift build -c release "${SWIFTPM_FLAGS_ARR[@]}"
-  BIN_PATH="$(swift build -c release "${SWIFTPM_FLAGS_ARR[@]}" --show-bin-path)/MacMox"
+  swift build -c release "${SWIFTPM_FLAGS_ARR[@]+"${SWIFTPM_FLAGS_ARR[@]}"}"
+  BIN_PATH="$(swift build -c release "${SWIFTPM_FLAGS_ARR[@]+"${SWIFTPM_FLAGS_ARR[@]}"}" --show-bin-path)/MacMox"
   if [[ ! -f "$BIN_PATH" ]]; then
     echo "Error: Built binary not found at $BIN_PATH"
     exit 1

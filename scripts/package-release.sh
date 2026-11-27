@@ -41,12 +41,26 @@ MacMox — Installation Guide
 EOF
 
 echo "==> Creating DMG: $DMG_NAME"
-hdiutil create \
-  -volname "MacMox ${VERSION}" \
-  -srcfolder "$STAGING_DIR" \
-  -ov \
-  -format UDZO \
-  "$RELEASE_DIR/$DMG_NAME"
+sync
+DMG_CREATED=false
+for attempt in 1 2 3 4 5; do
+  if hdiutil create \
+    -volname "MacMox ${VERSION}" \
+    -srcfolder "$STAGING_DIR" \
+    -ov \
+    -format UDZO \
+    "$RELEASE_DIR/$DMG_NAME"; then
+    DMG_CREATED=true
+    break
+  fi
+  echo "hdiutil create failed (attempt $attempt/5), retrying in 3s..."
+  sleep 3
+done
+
+if [[ "$DMG_CREATED" != "true" ]]; then
+  echo "Error: Failed to create DMG after 5 attempts."
+  exit 1
+fi
 
 echo "==> Creating ZIP: $ZIP_NAME"
 ditto -c -k --sequesterRsrc --keepParent "$ROOT_DIR/build/MacMox.app" "$RELEASE_DIR/$ZIP_NAME"
