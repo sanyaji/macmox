@@ -4,17 +4,30 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "==> Building MacMox (release)..."
+UNIVERSAL=false
+VERSION=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --universal)
+      UNIVERSAL=true
+      shift
+      ;;
+    --version)
+      VERSION="${2:-}"
+      VERSION="${VERSION#v}"
+      shift 2
+      ;;
+    *)
+      echo "Unknown option: $1"
+      exit 1
+      ;;
+  esac
+done
+
 SWIFTPM_FLAGS_ARR=()
 if [[ -n "${SWIFTPM_FLAGS:-}" ]]; then
   read -r -a SWIFTPM_FLAGS_ARR <<< "$SWIFTPM_FLAGS"
-fi
-swift build -c release "${SWIFTPM_FLAGS_ARR[@]}"
-
-BIN_PATH="$(swift build -c release "${SWIFTPM_FLAGS_ARR[@]}" --show-bin-path)/MacMox"
-if [[ ! -f "$BIN_PATH" ]]; then
-  echo "Error: Built binary not found at $BIN_PATH"
-  exit 1
 fi
 
 APP_DIR="$ROOT_DIR/build/MacMox.app"
@@ -25,9 +38,46 @@ RESOURCES_DIR="$CONTENTS_DIR/Resources"
 rm -rf "$APP_DIR" "$ROOT_DIR/build/AppIcon.iconset"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
-cp "$BIN_PATH" "$MACOS_DIR/MacMox"
+if [[ "$UNIVERSAL" == "true" ]]; then
+  echo "==> Building MacMox Universal (arm64 + x86_64)..."
+  swift build -c release --triple arm64-apple-macosx "${SWIFTPM_FLAGS_ARR[@]}"
+  ARM_BIN="$(swift build -c release --triple arm64-apple-macosx "${SWIFTPM_FLAGS_ARR[@]}" --show-bin-path)/MacMox"
+  if [[ ! -f "$ARM_BIN" ]]; then
+    echo "Error: arm64 binary was not built."
+    exit 1
+  fi
+  ARM_TMP="$ROOT_DIR/build/MacMox-arm64"
+  cp "$ARM_BIN" "$ARM_TMP"
+
+  swift build -c release --triple x86_64-apple-macosx "${SWIFTPM_FLAGS_ARR[@]}"
+  X86_BIN="$(swift build -c release --triple x86_64-apple-macosx "${SWIFTPM_FLAGS_ARR[@]}" --show-bin-path)/MacMox"
+  if [[ ! -f "$X86_BIN" ]]; then
+    echo "Error: x86_64 binary was not built."
+    exit 1
+  fi
+  X86_TMP="$ROOT_DIR/build/MacMox-x86_64"
+  cp "$X86_BIN" "$X86_TMP"
+
+  lipo -create "$ARM_TMP" "$X86_TMP" -output "$MACOS_DIR/MacMox"
+  rm -f "$ARM_TMP" "$X86_TMP"
+  lipo -info "$MACOS_DIR/MacMox"
+else
+  echo "==> Building MacMox (release)..."
+  swift build -c release "${SWIFTPM_FLAGS_ARR[@]}"
+  BIN_PATH="$(swift build -c release "${SWIFTPM_FLAGS_ARR[@]}" --show-bin-path)/MacMox"
+  if [[ ! -f "$BIN_PATH" ]]; then
+    echo "Error: Built binary not found at $BIN_PATH"
+    exit 1
+  fi
+  cp "$BIN_PATH" "$MACOS_DIR/MacMox"
+fi
+
 chmod +x "$MACOS_DIR/MacMox"
 cp "$ROOT_DIR/Resources/Info.plist" "$CONTENTS_DIR/Info.plist"
+
+if [[ -n "$VERSION" ]]; then
+  /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$CONTENTS_DIR/Info.plist"
+fi
 
 echo "==> Generating AppIcon.icns..."
 swift "$ROOT_DIR/scripts/generate-icon.swift" "$RESOURCES_DIR/AppIcon.icns"

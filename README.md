@@ -12,6 +12,17 @@ A native Swift/SwiftUI macOS mouse customization utility combining the smooth sc
 - **Per-Application Exceptions**: Disable MacMox completely or selectively disable smooth scroll, reverse scroll, or button remapping per app (e.g., games, CAD, Blender).
 - **Live Event Monitor & HID Detection**: Inspect connected external mice and real-time scroll/button events.
 
+## Download & Install
+
+1. Download the latest **`MacMox-*-macOS-Universal.dmg`** (works on both Apple Silicon and Intel Macs running macOS 13+) from [GitHub Releases](https://github.com/sanyaji/macmox/releases/latest).
+2. Open the `.dmg` and drag **MacMox.app** into **Applications**.
+3. **First launch:** Because this open-source build is ad-hoc signed, if macOS Gatekeeper blocks opening it, run once in Terminal:
+   ```bash
+   xattr -cr /Applications/MacMox.app
+   ```
+   *(Or click **Open Anyway** in **System Settings → Privacy & Security**.)*
+4. Launch **MacMox** and grant **Accessibility** permission when prompted.
+
 ## Build & Run
 
 ```bash
