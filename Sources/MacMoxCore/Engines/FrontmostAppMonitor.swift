@@ -33,6 +33,13 @@ public final class FrontmostAppMonitor: ObservableObject {
         }
     }
 
+    public init(previewAppName: String, previewBundleID: String) {
+        self.currentAppName = previewAppName
+        self.currentBundleID = previewBundleID
+        self.snapshotAppName = previewAppName
+        self.snapshotBundleID = previewBundleID
+    }
+
     deinit {
         if let observer {
             NSWorkspace.shared.notificationCenter.removeObserver(observer)

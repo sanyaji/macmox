@@ -29,6 +29,10 @@ public final class AccessibilityManager: ObservableObject {
         }
     }
 
+    public init(previewTrusted: Bool) {
+        self.isTrusted = previewTrusted
+    }
+
     deinit {
         timer?.invalidate()
         if let activeObserver {

@@ -50,43 +50,56 @@ struct MonitorTabView: View {
                 }
                 .frame(maxWidth: .infinity)
             } else {
-                List(eventMonitorBus.events) { item in
-                    HStack(spacing: 10) {
-                        Text(Self.timeFormatter.string(from: item.timestamp))
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .frame(width: 82, alignment: .leading)
+                ScrollView {
+                    LazyVStack(spacing: 6) {
+                        ForEach(eventMonitorBus.events) { item in
+                            HStack(spacing: 10) {
+                                Text(Self.timeFormatter.string(from: item.timestamp))
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 82, alignment: .leading)
 
-                        Text(item.kind)
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(Color.accentColor.opacity(0.14))
-                            .cornerRadius(4)
-                            .frame(width: 78, alignment: .leading)
+                                Text(item.kind)
+                                    .font(.caption.weight(.semibold))
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 2)
+                                    .background(Color.accentColor.opacity(0.14))
+                                    .cornerRadius(4)
+                                    .frame(width: 78, alignment: .leading)
 
-                        Text(item.detail)
-                            .font(.caption.monospaced())
-                            .lineLimit(1)
+                                Text(item.detail)
+                                    .font(.caption.monospaced())
+                                    .lineLimit(1)
 
-                        Spacer()
+                                Spacer()
 
-                        Text(item.sourceDevice)
-                            .font(.caption2)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(item.sourceDevice == "Mouse" ? Color.blue.opacity(0.12) : Color.secondary.opacity(0.12))
-                            .cornerRadius(4)
+                                Text(item.sourceDevice)
+                                    .font(.caption2)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(item.sourceDevice == "Mouse" ? Color.blue.opacity(0.12) : Color.secondary.opacity(0.12))
+                                    .cornerRadius(4)
 
-                        Text(item.actionTaken)
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .frame(width: 130, alignment: .trailing)
+                                Text(item.actionTaken)
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 130, alignment: .trailing)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Color(nsColor: .controlBackgroundColor))
+                            .cornerRadius(8)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color.secondary.opacity(0.12), lineWidth: 1)
+                            )
+                        }
                     }
-                    .padding(.vertical, 2)
+                    .padding(16)
                 }
             }
         }
+        .background(Color(nsColor: .windowBackgroundColor))
         .navigationTitle("Monitor")
         .onAppear {
             eventMonitorBus.setMonitoring(true)

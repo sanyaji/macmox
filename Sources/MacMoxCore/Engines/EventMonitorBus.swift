@@ -43,6 +43,11 @@ public final class EventMonitorBus: ObservableObject {
 
     public init() {}
 
+    public init(previewEvents: [MonitoredMouseEvent], detectedButton: MouseButtonID? = nil) {
+        self.events = previewEvents
+        self.lastDetectedButton = detectedButton
+    }
+
     public func setMonitoring(_ enabled: Bool) {
         lock.lock()
         monitoringEnabled = enabled

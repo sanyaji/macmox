@@ -32,16 +32,59 @@ struct MainSettingsView: View {
     @ObservedObject var eventMonitorBus: EventMonitorBus
     let launchAtLoginUpdater: (Bool) -> (Bool, String?)
 
-    @State private var selectedTab: SettingsTab = .scrolling
+    @State private var selectedTab: SettingsTab
+
+    init(
+        configStore: ConfigStore,
+        accessibility: AccessibilityManager,
+        pointerEngine: PointerEngine,
+        hidDeviceMonitor: HIDDeviceMonitor,
+        frontmostAppMonitor: FrontmostAppMonitor,
+        eventMonitorBus: EventMonitorBus,
+        launchAtLoginUpdater: @escaping (Bool) -> (Bool, String?),
+        initialTab: SettingsTab = .scrolling
+    ) {
+        self.configStore = configStore
+        self.accessibility = accessibility
+        self.pointerEngine = pointerEngine
+        self.hidDeviceMonitor = hidDeviceMonitor
+        self.frontmostAppMonitor = frontmostAppMonitor
+        self.eventMonitorBus = eventMonitorBus
+        self.launchAtLoginUpdater = launchAtLoginUpdater
+        _selectedTab = State(initialValue: initialTab)
+    }
 
     var body: some View {
         NavigationSplitView {
             VStack(spacing: 0) {
-                List(SettingsTab.allCases, selection: $selectedTab) { tab in
-                    Label(tab.rawValue, systemImage: tab.systemImage)
-                        .tag(tab)
+                ScrollView {
+                    VStack(spacing: 3) {
+                        ForEach(SettingsTab.allCases) { tab in
+                            Button {
+                                selectedTab = tab
+                            } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: tab.systemImage)
+                                        .frame(width: 18)
+                                        .foregroundStyle(selectedTab == tab ? .white : Color.accentColor)
+                                    Text(tab.rawValue)
+                                        .font(.body)
+                                        .foregroundStyle(selectedTab == tab ? .white : .primary)
+                                    Spacer()
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                        .fill(selectedTab == tab ? Color.accentColor : Color.clear)
+                                )
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(10)
                 }
-                .listStyle(.sidebar)
 
                 Divider()
 

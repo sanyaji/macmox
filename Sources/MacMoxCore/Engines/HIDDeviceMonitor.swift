@@ -5,9 +5,16 @@ public final class HIDDeviceMonitor: ObservableObject {
     @Published public private(set) var connectedMice: [ConnectedMouse] = []
 
     private var manager: IOHIDManager?
+    private let isPreview: Bool
 
     public init() {
+        self.isPreview = false
         setupManager()
+    }
+
+    public init(previewMice: [ConnectedMouse]) {
+        self.isPreview = true
+        self.connectedMice = previewMice
     }
 
     deinit {
@@ -22,6 +29,7 @@ public final class HIDDeviceMonitor: ObservableObject {
     }
 
     public func refresh() {
+        guard !isPreview else { return }
         guard let manager,
               let deviceSet = IOHIDManagerCopyDevices(manager) as? Set<IOHIDDevice>
         else {

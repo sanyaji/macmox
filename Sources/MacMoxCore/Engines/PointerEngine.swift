@@ -31,14 +31,23 @@ public struct PointerDeltaScaler: Sendable {
 public final class PointerEngine: ObservableObject {
     @Published public private(set) var currentSystemAcceleration: Double?
     @Published public private(set) var originalSystemAcceleration: Double?
+    private let isPreview: Bool
 
     public init() {
+        self.isPreview = false
         let current = readSystemMouseAcceleration()
         self.currentSystemAcceleration = current
         self.originalSystemAcceleration = current
     }
 
+    public init(previewAcceleration: Double) {
+        self.isPreview = true
+        self.currentSystemAcceleration = previewAcceleration
+        self.originalSystemAcceleration = previewAcceleration
+    }
+
     public func refreshSystemAcceleration() {
+        guard !isPreview else { return }
         let value = readSystemMouseAcceleration()
         DispatchQueue.main.async { [weak self] in
             self?.currentSystemAcceleration = value
