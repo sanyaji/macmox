@@ -7,7 +7,7 @@ struct PointerTabView: View {
 
     var body: some View {
         Form {
-            Section("System Pointer & Acceleration (SteerMouse-Style)") {
+            Section("System Pointer & Acceleration") {
                 Toggle("Manage System Mouse Pointer", isOn: $configStore.config.pointer.manageSystemPointer)
 
                 Toggle("Disable Pointer Acceleration (Linear 1:1 Mode)", isOn: $configStore.config.pointer.disableAcceleration)

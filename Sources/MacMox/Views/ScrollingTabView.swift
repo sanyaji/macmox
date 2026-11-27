@@ -6,7 +6,7 @@ struct ScrollingTabView: View {
 
     var body: some View {
         Form {
-            Section("Core Behavior (Mos-Style)") {
+            Section("Core Behavior") {
                 Toggle("Enable Smooth Scrolling", isOn: $configStore.config.scroll.smoothScrollEnabled)
                 Toggle("Reverse Vertical Mouse Scroll (Independent from Trackpad)", isOn: $configStore.config.scroll.reverseVertical)
                 Toggle("Reverse Horizontal Mouse Scroll", isOn: $configStore.config.scroll.reverseHorizontal)

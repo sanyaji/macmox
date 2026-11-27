@@ -63,9 +63,9 @@ jobs:
           ## MacMox __TAG__ (macOS 13+ Universal — Apple Silicon & Intel)
 
           ### Highlights
-          - **Smooth Scrolling (Mos-style)**: 120Hz pixel scrolling with step distance, glide duration, rapid scroll acceleration, and easing curves.
+          - **Smooth Scrolling**: 120Hz pixel scrolling with step distance, glide duration, rapid scroll acceleration, and easing curves.
           - **Independent Mouse Scroll Direction**: Reverse external mouse scroll without affecting MacBook Trackpad or Magic Mouse.
-          - **Pointer Speed & Linear 1:1 Mode (SteerMouse-style)**: Disable pointer acceleration, adjust tracking speed, or apply subpixel sensitivity scaling.
+          - **Pointer Speed & Linear 1:1 Mode**: Disable pointer acceleration, adjust tracking speed, or apply subpixel sensitivity scaling.
           - **Full Button Remapping**: Remap Middle, Side 1/2, and Buttons 6–7 to navigation, Mission Control, Spaces, media controls, Drag-to-Scroll, or custom shortcuts.
           - **Per-App Exceptions & Live Event Monitor**: Disable rules per application and inspect live HID events.
 
